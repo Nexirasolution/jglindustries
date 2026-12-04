@@ -17,7 +17,7 @@ const categories = [
   {
     name: 'Interlock',
     img: '/interlock.jpeg', // put your own image in /public and set the path here
-    desc: 'Durable interlocking paver blocks for driveways, parking areas, walkways and outdoor spaces.',
+    desc: 'Durable interlocking paver blocks for driveways,parking areas, walkways and outdoor spaces.',
   },
 ];
 
