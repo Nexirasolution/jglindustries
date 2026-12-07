@@ -6,6 +6,11 @@ import s from '@/components/admin.module.css';
 
 const empty = { name: '', category: 'Tiles', size: '', color: '', description: '' };
 
+async function readError(r, fallback) {
+  const d = await r.json().catch(() => ({}));
+  return d.error || `${fallback} (${r.status})`;
+}
+
 export default function ProductsAdmin() {
   const [f, setF] = useState(empty);
   const [files, setFiles] = useState([]);
@@ -15,7 +20,12 @@ export default function ProductsAdmin() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const load = () => fetch('/api/products').then(r => r.json()).then(setList);
+  const load = () =>
+    fetch('/api/products', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error('Could not load products'))))
+      .then(setList)
+      .catch(x => setMsg(x.message));
+
   useEffect(() => { load(); }, []);
 
   function reset(form) {
@@ -44,23 +54,28 @@ export default function ProductsAdmin() {
       for (const file of files) uploaded.push(await uploadImage(file));
       const images = [...existing, ...uploaded];
 
+      setMsg('Saving...');
       const r = await fetch(editingId ? `/api/products/${editingId}` : '/api/products', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...f, images }),
       });
-      if (!r.ok) throw new Error('Could not save product');
+      if (!r.ok) throw new Error(await readError(r, 'Could not save product'));
 
       setMsg(editingId ? 'Product updated' : 'Product published');
       reset(form);
-      load();
-    } catch (x) { setMsg(x.message); }
-    setBusy(false);
+      await load();
+    } catch (x) {
+      setMsg(x.message || 'Something went wrong');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function del(id) {
     if (!confirm('Delete this product and its images?')) return;
-    await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    const r = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+    if (!r.ok) { setMsg(await readError(r, 'Could not delete')); return; }
     if (id === editingId) reset();
     load();
   }
