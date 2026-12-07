@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 const S = new mongoose.Schema({
   title: { type: String, required: true },
-  category: { type: String, enum: ['Tiles', 'Marble', 'Granite', 'Other'], default: 'Tiles' },
+  category: { type: String, enum: ['Tiles', 'Interlock', 'Marble', 'Granite', 'Other'], default: 'Tiles' },
   location: String,
   description: String,
   images: [{ url: String, publicId: String }],
