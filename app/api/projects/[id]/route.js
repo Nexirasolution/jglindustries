@@ -10,7 +10,7 @@ export async function PUT(req, { params }) {
   try {
     const { id } = await params;
     await db();
-    const { title, category, location, description, images = [] } = await req.json();
+    const { title, category, location, description, sizes = [], colors = [], images = [] } = await req.json();
     const p = await Project.findById(id);
     if (!p) return Response.json({ error: 'Not found' }, { status: 404 });
 
@@ -18,7 +18,7 @@ export async function PUT(req, { params }) {
     const keep = new Set(images.map(i => i.publicId));
     const removed = (p.images || []).filter(i => !keep.has(i.publicId));
 
-    Object.assign(p, { title, category, location, description, images });
+    Object.assign(p, { title, category, location, description, sizes, colors, images });
     await p.save();
     await Promise.all(removed.map(i => destroyImage(i.publicId)));
 

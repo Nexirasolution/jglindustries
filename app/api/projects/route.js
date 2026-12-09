@@ -18,8 +18,8 @@ export async function POST(req) {
   if (!(await isAdmin())) return Response.json({ error: 'Unauthorized. Please log in again.' }, { status: 401 });
   try {
     await db();
-    const { title, category, location, description, images = [] } = await req.json();
-    const p = await Project.create({ title, category, location, description, images });
+    const { title, category, location, description, sizes = [], colors = [], images = [] } = await req.json();
+    const p = await Project.create({ title, category, location, description, sizes, colors, images });
     return Response.json(p);
   } catch (e) {
     console.error(e);

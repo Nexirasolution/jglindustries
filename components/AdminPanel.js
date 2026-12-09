@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { uploadImage } from '@/lib/upload';
 import s from './admin.module.css';
 
-const empty = { title: '', category: 'Tiles', location: '', description: '' };
+const empty = { title: '', category: 'Tiles', location: '', description: '', sizes: '', colors: '' };
+
+const toList = str => str.split(',').map(x => x.trim()).filter(Boolean);
 
 async function readError(r, fallback) {
   const d = await r.json().catch(() => ({}));
@@ -35,7 +37,14 @@ export default function Panel() {
 
   function startEdit(p) {
     setEditingId(p._id);
-    setF({ title: p.title || '', category: p.category || 'Tiles', location: p.location || '', description: p.description || '' });
+    setF({
+      title: p.title || '',
+      category: p.category || 'Tiles',
+      location: p.location || '',
+      description: p.description || '',
+      sizes: (p.sizes || []).join(', '),
+      colors: (p.colors || []).join(', '),
+    });
     setExisting(p.images || []);
     setFiles([]);
     setMsg('');
@@ -55,7 +64,7 @@ export default function Panel() {
       const r = await fetch(editingId ? `/api/projects/${editingId}` : '/api/projects', {
         method: editingId ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...f, images }),
+        body: JSON.stringify({ ...f, sizes: toList(f.sizes), colors: toList(f.colors), images }),
       });
       if (!r.ok) throw new Error(await readError(r, 'Could not save project'));
 
@@ -92,6 +101,8 @@ export default function Panel() {
           {['Tiles', 'Interlock'].map(c => <option key={c}>{c}</option>)}
         </select>
         <input placeholder="Location" value={f.location} onChange={set('location')} />
+        <input placeholder="Sizes (comma separated, e.g. 600x600, 800x800)" value={f.sizes} onChange={set('sizes')} />
+        <input placeholder="Colors (comma separated, e.g. Ivory, Grey, Beige)" value={f.colors} onChange={set('colors')} />
         <textarea rows="4" placeholder="Description" value={f.description} onChange={set('description')} />
 
         {editingId && existing.length > 0 && (

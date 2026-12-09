@@ -4,6 +4,8 @@ const S = new mongoose.Schema({
   category: { type: String, enum: ['Tiles', 'Interlock', 'Marble', 'Granite', 'Other'], default: 'Tiles' },
   location: String,
   description: String,
+  sizes: [String],
+  colors: [String],
   images: [{ url: String, publicId: String }],
 }, { timestamps: true });
 export default mongoose.models.Project || mongoose.model('Project', S);
